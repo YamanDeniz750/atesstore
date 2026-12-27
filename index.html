@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d0b" />
+  <meta name="description" content="AteşStore — bağımsız Android oyun mağazan." />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <title>AteşStore</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080c0a;
+      --panel: #111915;
+      --panel2: #16221c;
+      --line: #24362c;
+      --muted: #9aa99e;
+      --green: #69f59a;
+      --green2: #28c96b;
+      --amber: #facc15;
+      --red: #fb7185;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(ellipse at 82% -12%, #173a26 0%, transparent 40%),
+        radial-gradient(ellipse at 10% 10%, #0d2618 0%, transparent 38%),
+        var(--bg);
+      color: #f2f7f3;
+      font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    button, input, select, textarea, a { font: inherit; }
+    button { cursor: pointer; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 18px 64px; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(9, 14, 12, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid #203027;
+    }
+    .nav {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      font-size: 19px;
+      white-space: nowrap;
+    }
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(145deg, #9affba, #20a95b);
+      color: #07150c;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 20px;
+      box-shadow: 0 0 22px rgba(57, 219, 118, 0.32);
+    }
+    .brand span { color: var(--green); }
+    .spacer { flex: 1; }
+    .navbtn {
+      border: 1px solid var(--line);
+      background: #131e18;
+      color: #e6f4ea;
+      padding: 8px 11px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .navbtn:hover { background: #1a2a21; border-color: #3a5d48; }
+    .navbtn.install { border-color: #3b8d59; background: #163522; color: #9ff7bd; }
+    .navbtn.admin { border-color: #4b5563; color: #cbd5e1; }
+    .hero {
+      padding: 26px 0 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .hero h1 { margin: 0; font-size: clamp(26px, 4vw, 34px); letter-spacing: -0.8px; line-height: 1.15; }
+    .hero p { margin: 6px 0 0; color: var(--muted); font-size: 14px; max-width: 560px; }
+    .syncpill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 10px 0 18px;
+    }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: #cfe0d4;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .chip.active { background: var(--green); color: #06140c; border-color: var(--green); }
+    .searchbox { display: flex; gap: 8px; flex: 1; max-width: 300px; min-width: 190px; }
+    .searchbox input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: #f2f7f3;
+      outline: none;
+    }
+    .searchbox input:focus { border-color: #469e66; }
+    .meta-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 13px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
+    .game {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .game:hover { transform: translateY(-2px); border-color: #3f7d57; }
+    .art { position: relative; aspect-ratio: 16 / 9; background: #0d1611; overflow: hidden; cursor: pointer; }
+    .art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(8, 12, 10, 0.84);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(105, 245, 154, 0.45);
+      color: var(--green);
+    }
+    .badge.soon { border-color: rgba(250, 204, 21, 0.45); color: var(--amber); }
+    .gamebody { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .gamebody h3 { margin: 0; font-size: 18px; letter-spacing: -0.3px; }
+    .meta { color: var(--muted); font-size: 12.5px; }
+    .gamebody p { margin: 0; color: #d5e2d8; font-size: 13.5px; flex: 1; }
+    .gamefoot { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .ver { font-size: 12px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, monospace; }
+    .actions { display: flex; gap: 8px; }
+    .btn-primary, .btn-ghost {
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid transparent;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--green), var(--green2)); color: #05140b; }
+    .btn-primary.disabled { background: #1d2b23; color: #9bb1a2; border-color: #2b3f33; cursor: not-allowed; }
+    .btn-ghost { background: #16221c; color: #e2f0e6; border-color: var(--line); }
+    .empty { grid-column: 1 / -1; text-align: center; padding: 40px 20px; border-radius: 18px; border: 1px dashed var(--line); color: var(--muted); }
+    dialog {
+      width: min(510px, calc(100% - 20px));
+      padding: 0;
+      border: 1px solid #30493a;
+      border-radius: 22px;
+      background: var(--panel);
+      color: #f2f7f3;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      max-height: 92dvh;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px); }
+    .dlg-cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+    .dlg-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .dlg-body h2 { margin: 0; font-size: 21px; }
+    .dlg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .dlg-stat { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 9px; text-align: center; }
+    .dlg-stat small { display: block; font-size: 11px; color: var(--muted); }
+    .dlg-stat strong { font-size: 13px; color: #f2f7f3; }
+    .pkg {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 12px;
+      color: var(--green);
+      background: #0d1611;
+      border: 1px solid var(--line);
+      padding: 7px 10px;
+      border-radius: 10px;
+      word-break: break-all;
+    }
+    .notes { background: #0d1611; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 12.5px; color: #cfe0d4; }
+    .dlg-foot { display: flex; gap: 10px; margin-top: 4px; }
+    .dlg-foot > * { flex: 1; text-align: center; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; font-weight: 700; color: #cfe0d4; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: #0d1611;
+      color: #f2f7f3;
+      outline: none;
+      font-size: 13.5px;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: #469e66; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .statusbox {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      border: 1px solid var(--line);
+      background: #0d1611;
+      color: #cfe0d4;
+    }
+    .statusbox.err { border-color: rgba(251, 113, 133, 0.5); color: #fda4af; }
+    .statusbox.ok { border-color: rgba(105, 245, 154, 0.5); color: var(--green); }
+    .hint { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #16241c;
+      border: 1px solid #3c7d55;
+      color: #e9f9ee;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      z-index: 40;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <div class="logo">A</div>
+        <div>Ateş<span>Store</span></div>
+      </div>
+      <div class="spacer"></div>
+      <button id="checkBtn" class="navbtn" type="button">Kontrol Et</button>
+      <button id="adminBtn" class="navbtn admin" type="button">Yayınla</button>
+      <button id="installBtn" class="navbtn install" type="button" hidden>Yükle</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <h1>Oyun Mağazan</h1>
+        <p>Bağımsız Android oyunlarının APK paketlerini ve güncellemelerini tek yerden indir.</p>
+      </div>
+      <div class="syncpill">
+        <span class="dot"></span>
+        <span id="syncText">games.json yükleniyor...</span>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="chips">
+        <button class="chip active" data-filter="Tümü" type="button">Tümü</button>
+        <button class="chip" data-filter="Aksiyon" type="button">Aksiyon</button>
+        <button class="chip" data-filter="Spor" type="button">Spor</button>
+      </div>
+      <div class="searchbox">
+        <input id="searchInput" type="search" placeholder="Oyun ara..." />
+      </div>
+    </section>
+
+    <div class="meta-row">
+      <span id="gameCount">0 oyun</span>
+      <span id="catalogDate"></span>
+    </div>
+
+    <section id="gameGrid" class="grid"></section>
+  </main>
+
+  <!-- Oyun Detay Modalı -->
+  <dialog id="gameDialog">
+    <div id="dialogContent"></div>
+  </dialog>
+
+  <!-- Yönetici / Uygulama İçi APK Yayınlama Paneli -->
+  <dialog id="adminDialog">
+    <form id="publishForm" class="dlg-body">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <div>
+          <h2>Yönetici Yayın Paneli</h2>
+          <div class="meta">APK'yı telefonundan seçip doğrudan GitHub'a yayınla.</div>
+        </div>
+        <button id="closeAdmin" class="btn-ghost" type="button" style="padding:6px 11px">✕</button>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label for="ghRepo">GitHub Repo</label>
+          <input id="ghRepo" type="text" value="yamandeniz750/atesstore" required />
+        </div>
+        <div class="field">
+          <label for="ghBranch">Branch</label>
+          <input id="ghBranch" type="text" value="main" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="ghToken">GitHub Personal Access Token (sadece bu cihazda saklanır)</label>
+        <input id="ghToken" type="password" placeholder="github_pat_..." autocomplete="off" />
+        <div class="hint">Güvenlik için token kodun içine gömülmez. GitHub → Settings → Tokens → sadece <code>atesstore</code> reposu için <b>Contents: Read and write</b> yetkisi ver.</div>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:2px 0" />
+
+      <div class="field">
+        <label for="pubGame">Oyun Seç</label>
+        <select id="pubGame"></select>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label for="pubVersion">Yeni Sürüm</label>
+          <input id="pubVersion" type="text" placeholder="1.3.0" required />
+        </div>
+        <div class="field">
+          <label for="pubApk">Yeni APK Dosyası (&lt;25 MB)</label>
+          <input id="pubApk" type="file" accept=".apk,application/vnd.android.package-archive" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="pubNote">Sürüm Notu</label>
+        <input id="pubNote" type="text" placeholder="Örn: Hata düzeltmeleri ve yeni özellikler" />
+      </div>
+
+      <div id="pubStatus" class="statusbox hidden"></div>
+
+      <div class="dlg-foot">
+        <button id="saveTokenBtn" class="btn-ghost" type="button">Ayarları Kaydet</button>
+        <button id="publishBtn" class="btn-primary" type="submit">GitHub'a Yayınla</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const FALLBACK_CATALOG = {
+      store: "AteşStore",
+      baseUrl: "https://yamandeniz750.github.io/atesstore/",
+      catalogUpdatedAt: "2026-12-27",
+      games: [
+        {
+          id: "neondash",
+          name: "NEON DASH",
+          category: "Aksiyon",
+          genre: "Sonsuz koşu",
+          version: "2.6",
+          sizeMB: 6.1,
+          packageName: "com.atesstore.neondash",
+          minAndroid: "Android 8.0+",
+          icon: "ND",
+          cover: "./covers/neondash.jpg",
+          apkReady: true,
+          downloadUrl: "https://yamandeniz750.github.io/atesstore/apk/neondash-v2.6.apk",
+          status: "Hazır",
+          description: "Neon atmosferinde reflekslerini test et. Kızıl düşman droneların lazerlerinden sıyrıl, engelleri aş ve mümkün olduğunca uzun süre hayatta kal.",
+          changelog: [{ version: "2.6", date: "2026-12-27", note: "İlk mağaza sürümü (NeonDash_2_1.apk)." }]
+        },
+        {
+          id: "footballlegends",
+          name: "FOOTBALL LEGENDS",
+          category: "Spor",
+          genre: "Futbol menajerliği",
+          version: "1.0",
+          sizeMB: 5.8,
+          packageName: "com.atesstore.footballlegends",
+          minAndroid: "Android 8.0+",
+          icon: "FL",
+          cover: "./covers/footballlegends.jpg",
+          apkReady: true,
+          downloadUrl: "https://yamandeniz750.github.io/atesstore/apk/footballlegends-v1.0.apk",
+          status: "Hazır",
+          description: "Kendi futbol kariyerini kur, transferleri ve soyunma odasını yönet, 2D canlı maçlarla sahada başarıya ulaş.",
+          changelog: [{ version: "1.0", date: "2026-12-27", note: "Güncel mağaza sürümü (Football Legends_1_1.apk)." }]
+        },
+        {
+          id: "starstriker",
+          name: "STAR STRIKER",
+          category: "Spor",
+          genre: "Sokak futbolu / Kariyer",
+          version: "1.0",
+          sizeMB: 5.7,
+          packageName: "com.atesstore.starstriker",
+          minAndroid: "Android 8.0+",
+          icon: "SS",
+          cover: "./covers/starstriker.jpg",
+          apkReady: true,
+          downloadUrl: "https://yamandeniz750.github.io/atesstore/apk/starstriker-v1.0.apk",
+          status: "Hazır",
+          description: "Sokak sahalarından profesyonel stadyumlara uzanan futbol yolculuğu. Yeteneğini geliştir, rakiplerini geç ve efsaneye dönüş.",
+          changelog: [{ version: "1.0", date: "2026-12-27", note: "Güncel mağaza sürümü (Star Striker_1_1.apk)." }]
+        }
+      ]
+    };
+
+    let catalog = JSON.parse(JSON.stringify(FALLBACK_CATALOG));
+    let activeFilter = "Tümü";
+    let installPrompt = null;
+
+    const grid = document.querySelector("#gameGrid");
+    const search = document.querySelector("#searchInput");
+    const syncText = document.querySelector("#syncText");
+    const catalogDate = document.querySelector("#catalogDate");
+    const dialog = document.querySelector("#gameDialog");
+    const adminDialog = document.querySelector("#adminDialog");
+    const toastEl = document.querySelector("#toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove("hidden");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => toastEl.classList.add("hidden"), 2800);
+    }
+
+    function setPubStatus(msg, type = "") {
+      const box = document.querySelector("#pubStatus");
+      box.textContent = msg;
+      box.className = "statusbox " + type;
+      box.classList.remove("hidden");
+    }
+
+    async function fetchCatalog(manual = false) {
+      syncText.textContent = "Katalog kontrol ediliyor...";
+      try {
+        const res = await fetch("./games.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (data && Array.isArray(data.games) && data.games.length) {
+          catalog = data;
+          syncText.textContent = "Katalog güncel";
+          catalogDate.textContent = data.catalogUpdatedAt ? "Güncelleme: " + data.catalogUpdatedAt : "";
+          try { localStorage.setItem("atesstore_catalog_v3", JSON.stringify(data)); } catch (e) {}
+          if (manual) showToast("Katalog güncel (" + data.games.length + " oyun)");
+          render();
+          populateAdminGames();
+          return;
+        }
+      } catch (e) {
+        try {
+          const cached = JSON.parse(localStorage.getItem("atesstore_catalog_v3") || "null");
+          if (cached && Array.isArray(cached.games) && cached.games.length) {
+            catalog = cached;
+            syncText.textContent = "Çevrimdışı katalog";
+            catalogDate.textContent = cached.catalogUpdatedAt ? "Son kayıt: " + cached.catalogUpdatedAt : "";
+            if (manual) showToast("İnternet yok, önbellek gösteriliyor");
+            render();
+            populateAdminGames();
+            return;
+          }
+        } catch (err) {}
+      }
+      syncText.textContent = "Yerel katalog";
+      catalogDate.textContent = "Güncelleme: " + catalog.catalogUpdatedAt;
+      if (manual) showToast("Katalog kontrol edildi");
+      render();
+      populateAdminGames();
+    }
+
+    function actionHtml(g) {
+      if (g.apkReady && g.downloadUrl) {
+        return `<a class="btn-primary" href="${g.downloadUrl}" download>APK İndir</a>`;
+      }
+      return `<button class="btn-primary disabled" type="button" data-soon="${g.name}">APK Yakında</button>`;
+    }
+
+    function render() {
+      const q = search.value.trim().toLocaleLowerCase("tr");
+      const list = catalog.games.filter((g) => {
+        const matchCat = activeFilter === "Tümü" || g.category === activeFilter;
+        const hay = `${g.name} ${g.category} ${g.genre} ${g.description}`.toLocaleLowerCase("tr");
+        return matchCat && (!q || hay.includes(q));
+      });
+      document.querySelector("#gameCount").textContent = list.length + " oyun";
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty">Bu aramayla eşleşen oyun bulunamadı.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map((g) => `
+        <article class="game">
+          <div class="art" data-detail="${g.id}">
+            <img src="${g.cover}" alt="${g.name}" loading="lazy" />
+            <span class="badge ${g.apkReady ? "" : "soon"}">${g.apkReady ? "v" + g.version + " · " + g.sizeMB + " MB" : g.status || "APK yakında"}</span>
+          </div>
+          <div class="gamebody">
+            <h3>${g.name}</h3>
+            <div class="meta">${g.category} · ${g.genre}</div>
+            <p>${g.description}</p>
+            <div class="gamefoot">
+              <span class="ver">v${g.version}</span>
+              <div class="actions">
+                <button class="btn-ghost" type="button" data-detail="${g.id}">İncele</button>
+                ${actionHtml(g)}
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll("[data-detail]").forEach((el) => el.addEventListener("click", () => showGame(el.dataset.detail)));
+      grid.querySelectorAll("[data-soon]").forEach((el) => el.addEventListener("click", () => showToast(el.dataset.soon + " APK henüz yüklenmedi.")));
+    }
+
+    function showGame(id) {
+      const g = catalog.games.find((x) => x.id === id);
+      if (!g) return;
+      const latestNote = g.changelog && g.changelog[0] ? g.changelog[0] : null;
+      const downloadBtn = (g.apkReady && g.downloadUrl)
+        ? `<a class="btn-primary" href="${g.downloadUrl}" download>APK İndir (${g.sizeMB} MB)</a>`
+        : `<button class="btn-primary disabled" type="button" id="dlgSoonBtn">APK Yakında</button>`;
+
+      document.querySelector("#dialogContent").innerHTML = `
+        <img class="dlg-cover" src="${g.cover}" alt="${g.name}" />
+        <div class="dlg-body">
+          <div>
+            <h2>${g.name}</h2>
+            <div class="meta">${g.category} · ${g.genre}</div>
+          </div>
+          <p style="margin:0;color:#d5e2d8;font-size:14px">${g.description}</p>
+          <div class="dlg-grid">
+            <div class="dlg-stat"><small>Sürüm</small><strong>v${g.version}</strong></div>
+            <div class="dlg-stat"><small>Boyut</small><strong>${g.sizeMB} MB</strong></div>
+            <div class="dlg-stat"><small>Sistem</small><strong>${g.minAndroid || "Android 8.0+"}</strong></div>
+          </div>
+          <div class="pkg">${g.packageName || "com.atesstore." + g.id}</div>
+          ${latestNote ? `<div class="notes"><b>v${latestNote.version} (${latestNote.date}):</b> ${latestNote.note}</div>` : ""}
+          <div class="dlg-foot">
+            <button class="btn-ghost" type="button" id="closeDialog">Kapat</button>
+            ${downloadBtn}
+          </div>
+        </div>
+      `;
+      dialog.showModal();
+      document.querySelector("#closeDialog").onclick = () => dialog.close();
+      const soonBtn = document.querySelector("#dlgSoonBtn");
+      if (soonBtn) soonBtn.onclick = () => showToast("APK henüz yüklenmedi.");
+    }
+
+    // ---------- Yönetici Paneli: GitHub API ile Uygulama İçi APK Yayınlama ----------
+    function loadAdminSettings() {
+      try {
+        const s = JSON.parse(localStorage.getItem("atesstore_admin_cfg") || "{}");
+        if (s.repo) document.querySelector("#ghRepo").value = s.repo;
+        if (s.branch) document.querySelector("#ghBranch").value = s.branch;
+        if (s.token) document.querySelector("#ghToken").value = s.token;
+      } catch (e) {}
+    }
+
+    function saveAdminSettings() {
+      const cfg = {
+        repo: document.querySelector("#ghRepo").value.trim(),
+        branch: document.querySelector("#ghBranch").value.trim() || "main",
+        token: document.querySelector("#ghToken").value.trim()
+      };
+      try {
+        localStorage.setItem("atesstore_admin_cfg", JSON.stringify(cfg));
+        showToast("Yönetici ayarları bu cihaza kaydedildi.");
+      } catch (e) {
+        showToast("Ayarlar kaydedilemedi.");
+      }
+      return cfg;
+    }
+
+    function populateAdminGames() {
+      const sel = document.querySelector("#pubGame");
+      const prev = sel.value;
+      sel.innerHTML = catalog.games.map((g) => `<option value="${g.id}">${g.name} (v${g.version})</option>`).join("");
+      if (prev && catalog.games.some((g) => g.id === prev)) sel.value = prev;
+      suggestNextVersion();
+    }
+
+    function suggestNextVersion() {
+      const g = catalog.games.find((x) => x.id === document.querySelector("#pubGame").value);
+      if (!g) return;
+      const p = String(g.version || "1.0").split(".").map((n) => parseInt(n, 10) || 0);
+      document.querySelector("#pubVersion").value = `${p[0]}.${p[1]}.${(p[2] || 0) + 1}`;
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => {
+          const result = String(r.result || "");
+          resolve(result.includes(",") ? result.split(",")[1] : result);
+        };
+        r.onerror = () => reject(new Error("Dosya okunamadı"));
+        r.readAsDataURL(file);
+      });
+    }
+
+    function utf8ToBase64(str) {
+      return btoa(unescape(encodeURIComponent(str)));
+    }
+
+    async function ghGetSha(repo, path, branch, token) {
+      const res = await fetch(`https://api.github.com/repos/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" }
+      });
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(`GitHub okuma hatası (${res.status}): ${path}`);
+      const json = await res.json();
+      return json.sha || null;
+    }
+
+    async function ghPutFile(repo, path, contentBase64, message, branch, token) {
+      const sha = await ghGetSha(repo, path, branch, token);
+      const body = { message, content: contentBase64, branch };
+      if (sha) body.sha = sha;
+      const res = await fetch(`https://api.github.com/repos/${repo}/contents/${path}`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        let detail = "";
+        try { const j = await res.json(); detail = j.message || ""; } catch (e) {}
+        throw new Error(`Yükleme hatası (${res.status}): ${detail || path}`);
+      }
+      return res.json();
+    }
+
+    document.querySelector("#publishForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const cfg = saveAdminSettings();
+      const gameId = document.querySelector("#pubGame").value;
+      const newVer = document.querySelector("#pubVersion").value.trim().replace(/^v/i, "");
+      const file = document.querySelector("#pubApk").files[0];
+      const note = document.querySelector("#pubNote").value.trim() || `v${newVer} güncellemesi yayınlandı.`;
+
+      if (!cfg.token) {
+        setPubStatus("Önce GitHub Personal Access Token girmelisin.", "err");
+        return;
+      }
+      if (!file) {
+        setPubStatus("Lütfen bir .apk dosyası seç.", "err");
+        return;
+      }
+      if (file.size > 25 * 1024 * 1024) {
+        setPubStatus("Bu dosya 25 MB'dan büyük. GitHub Releases ile yüklemen gerekir.", "err");
+        return;
+      }
+
+      const btn = document.querySelector("#publishBtn");
+      btn.disabled = true;
+      try {
+        const apkFileName = `${gameId}-v${newVer}.apk`;
+        const apkPath = `apk/${apkFileName}`;
+        const sizeMB = Number((file.size / (1024 * 1024)).toFixed(1));
+
+        setPubStatus(`1/3 — ${apkFileName} (${sizeMB} MB) hazırlanıyor...`);
+        const apkBase64 = await fileToBase64(file);
+
+        setPubStatus(`2/3 — ${apkPath} GitHub'a yükleniyor...`);
+        await ghPutFile(cfg.repo, apkPath, apkBase64, `APK yükle: ${apkFileName}`, cfg.branch, cfg.token);
+
+        setPubStatus(`3/3 — games.json güncelleniyor...`);
+        const today = new Date().toISOString().slice(0, 10);
+        const updatedCatalog = JSON.parse(JSON.stringify(catalog));
+        updatedCatalog.catalogUpdatedAt = today;
+        const target = updatedCatalog.games.find((g) => g.id === gameId);
+        if (target) {
+          target.version = newVer;
+          target.sizeMB = sizeMB;
+          target.apkReady = true;
+          target.status = "Hazır";
+          const owner = cfg.repo.split("/")[0];
+          const repoName = cfg.repo.split("/")[1];
+          target.downloadUrl = `https://${owner}.github.io/${repoName}/apk/${apkFileName}`;
+          target.changelog = Array.isArray(target.changelog) ? target.changelog : [];
+          target.changelog.unshift({ version: newVer, date: today, note });
+        }
+
+        const jsonStr = JSON.stringify(updatedCatalog, null, 2);
+        await ghPutFile(cfg.repo, "games.json", utf8ToBase64(jsonStr), `Katalog güncelle: ${gameId} v${newVer}`, cfg.branch, cfg.token);
+
+        catalog = updatedCatalog;
+        render();
+        populateAdminGames();
+        document.querySelector("#pubApk").value = "";
+        document.querySelector("#pubNote").value = "";
+        setPubStatus(`Yayınlandı! ${apkFileName} yüklendi ve games.json güncellendi. 1–2 dk içinde herkese düşer.`, "ok");
+        showToast(`${target ? target.name : gameId} v${newVer} yayınlandı!`);
+      } catch (err) {
+        setPubStatus(err.message || "Yayınlama başarısız oldu.", "err");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // ---------- Genel Olaylar ----------
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+    adminDialog.addEventListener("click", (e) => { if (e.target === adminDialog) adminDialog.close(); });
+    document.querySelector("#adminBtn").addEventListener("click", () => {
+      loadAdminSettings();
+      populateAdminGames();
+      adminDialog.showModal();
+    });
+    document.querySelector("#closeAdmin").addEventListener("click", () => adminDialog.close());
+    document.querySelector("#saveTokenBtn").addEventListener("click", saveAdminSettings);
+    document.querySelector("#pubGame").addEventListener("change", suggestNextVersion);
+
+    document.querySelectorAll(".chip").forEach((b) => {
+      b.addEventListener("click", () => {
+        activeFilter = b.dataset.filter;
+        document.querySelectorAll(".chip").forEach((x) => x.classList.toggle("active", x === b));
+        render();
+      });
+    });
+
+    search.addEventListener("input", render);
+    document.querySelector("#checkBtn").addEventListener("click", () => fetchCatalog(true));
+
+    const installBtn = document.querySelector("#installBtn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      installPrompt = e;
+      installBtn.hidden = false;
+    });
+    installBtn.addEventListener("click", async () => {
+      if (installPrompt) {
+        installPrompt.prompt();
+        await installPrompt.userChoice;
+        installPrompt = null;
+        installBtn.hidden = true;
+      }
+    });
+
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+
+    render();
+    populateAdminGames();
+    fetchCatalog(false);
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.yamandeniz750.twa",
+        "sha256_cert_fingerprints": ["73:34:BC:CC:77:B9:8E:8C:EE:35:44:7B:C0:A4:EE:99:74:A0:17:E7:1F:65:DF:7C:D5:8F:38:81:08:64:14:8D"]
+      }
+    }]

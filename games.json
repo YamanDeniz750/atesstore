@@ -1,0 +1,79 @@
+{
+  "store": "AteşStore",
+  "baseUrl": "https://yamandeniz750.github.io/atesstore/",
+  "catalogUpdatedAt": "2026-12-27",
+  "games": [
+    {
+      "id": "neondash",
+      "name": "NEON DASH",
+      "category": "Aksiyon",
+      "genre": "Sonsuz koşu",
+      "version": "2.6",
+      "sizeMB": 6.1,
+      "packageName": "com.atesstore.neondash",
+      "minAndroid": "Android 8.0+",
+      "icon": "ND",
+      "cover": "./covers/neondash.jpg",
+      "apkReady": true,
+      "downloadUrl": "https://yamandeniz750.github.io/atesstore/apk/neondash-v2.6.apk",
+      "status": "Hazır",
+      "description": "Neon atmosferinde reflekslerini test et. Kızıl düşman droneların lazerlerinden sıyrıl, engelleri aş ve mümkün olduğunca uzun süre hayatta kal.",
+      "changelog": [
+        {
+          "version": "2.6",
+          "date": "2026-12-27",
+          "note": "İlk mağaza sürümü (NeonDash_2_1.apk)."
+        }
+      ],
+      "versionCode": 2
+    },
+    {
+      "id": "footballlegends",
+      "name": "FOOTBALL LEGENDS",
+      "category": "Spor",
+      "genre": "Futbol menajerliği",
+      "version": "1.0",
+      "sizeMB": 5.8,
+      "packageName": "com.atesstore.footballlegends",
+      "minAndroid": "Android 8.0+",
+      "icon": "FL",
+      "cover": "./covers/footballlegends.jpg",
+      "apkReady": true,
+      "downloadUrl": "https://yamandeniz750.github.io/atesstore/apk/footballlegends-v1.0.apk",
+      "status": "Hazır",
+      "description": "Kendi futbol kariyerini kur, transferleri ve soyunma odasını yönet, 2D canlı maçlarla sahada başarıya ulaş.",
+      "changelog": [
+        {
+          "version": "1.0",
+          "date": "2026-12-27",
+          "note": "Güncel mağaza sürümü (Football Legends_1_1.apk)."
+        }
+      ],
+      "versionCode": 1
+    },
+    {
+      "id": "starstriker",
+      "name": "STAR STRIKER",
+      "category": "Spor",
+      "genre": "Sokak futbolu / Kariyer",
+      "version": "1.0",
+      "sizeMB": 5.7,
+      "packageName": "com.atesstore.starstriker",
+      "minAndroid": "Android 8.0+",
+      "icon": "SS",
+      "cover": "./covers/starstriker.jpg",
+      "apkReady": true,
+      "downloadUrl": "https://yamandeniz750.github.io/atesstore/apk/starstriker-v1.0.apk",
+      "status": "Hazır",
+      "description": "Sokak sahalarından profesyonel stadyumlara uzanan futbol yolculuğu. Yeteneğini geliştir, rakiplerini geç ve efsaneye dönüş.",
+      "changelog": [
+        {
+          "version": "1.0",
+          "date": "2026-12-27",
+          "note": "Güncel mağaza sürümü (Star Striker_1_1.apk)."
+        }
+      ],
+      "versionCode": 1
+    }
+  ]
+}
